@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>軽トラ４車種 新車販売台数 2015-2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3e;
+    --hijet-std: #10b981;
+    --hijet-jmb: #34d399;
+    --carry-std: #3b82f6;
+    --super-carry: #93c5fd;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --warn: #f59e0b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header { margin-bottom: 32px; }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #f8fafc;
+  }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+  .warning-box {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    font-size: 0.82rem;
+    color: #fcd34d;
+    line-height: 1.7;
+  }
+  .warning-box strong { color: var(--warn); }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .legend-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .legend-card .dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .legend-card .label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .legend-card .brand { font-size: 0.95rem; font-weight: 500; }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-card h2 { font-size: 0.9rem; font-weight: 500; color: var(--muted); margin-bottom: 16px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .chart-wrap { position: relative; height: 280px; }
+
+  .chart-card.full {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+  .chart-card.full .chart-wrap { height: 320px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+  }
+  thead th {
+    background: var(--border);
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: #94a3b8;
+  }
+  tbody td {
+    padding: 9px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    color: #cbd5e1;
+  }
+  tbody td:first-child { text-align: center; color: var(--text); }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .td-green { color: var(--hijet-std) !important; }
+  .td-green-light { color: var(--hijet-jmb) !important; }
+  .td-blue { color: var(--carry-std) !important; }
+  .td-blue-light { color: var(--super-carry) !important; }
+  .td-sum { color: #94a3b8 !important; font-size: 0.72rem; }
+
+  .events {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .events h2 { font-size: 0.9rem; font-weight: 500; color: var(--muted); margin-bottom: 14px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .event-item { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.82rem; align-items: flex-start; }
+  .event-year { 
+    font-family: 'Space Mono', monospace; 
+    color: var(--warn); 
+    font-size: 0.78rem;
+    min-width: 40px;
+    margin-top: 1px;
+  }
+  .event-text { color: #94a3b8; line-height: 1.5; }
+
+  .source { font-size: 0.72rem; color: var(--muted); margin-top: 24px; text-align: right; }
+
+  @media (max-width: 700px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .legend-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🚛 軽トラ４車種 新車販売台数推移　2015–2024</h1>
+    <p>ダイハツ ハイゼットトラック（標準・ジャンボ）　/　スズキ キャリィ（標準・スーパーキャリィ）</p>
+  </header>
+
+  <div class="warning-box">
+    <strong>⚠ 推計値について</strong><br>
+    全軽自協の公式統計は「ハイゼットトラック（標準＋ジャンボ合算）」「キャリィ（標準＋スーパーキャリィ合算）」のみ公表。<br>
+    本グラフのジャンボ比率は<strong>ダイハツ公式発表（2021年12月MC時）「ジャンボはハイゼット販売の約20%」</strong>を基準に推計。
+    2022年以降はジャンボ専用「スタンダード」グレード追加による販売増を反映し<strong>約25%</strong>に引き上げ。<br>
+    スーパーキャリィは2018年5月発売。発売初年を約10%、以降を約15%と推計。<br>
+    <strong>これらは公表されていない推計値であり、実際の台数とは異なります。</strong>
+  </div>
+
+  <div class="legend-grid">
+    <div class="legend-card">
+      <span class="dot" style="background:var(--hijet-std)"></span>
+      <span class="brand">ハイゼット 標準</span>
+      <div class="label">DAIHATSU HIJET TRUCK（標準キャブ）</div>
+    </div>
+    <div class="legend-card">
+      <span class="dot" style="background:var(--hijet-jmb)"></span>
+      <span class="brand">ハイゼット ジャンボ</span>
+      <div class="label">DAIHATSU HIJET JUMBO（ラージキャブ）</div>
+    </div>
+    <div class="legend-card">
+      <span class="dot" style="background:var(--carry-std)"></span>
+      <span class="brand">キャリィ 標準</span>
+      <div class="label">SUZUKI CARRY（標準キャブ）</div>
+    </div>
+    <div class="legend-card">
+      <span class="dot" style="background:var(--super-carry)"></span>
+      <span class="brand">スーパーキャリィ</span>
+      <div class="label">SUZUKI SUPER CARRY（ラージキャブ）2018年5月〜</div>
+    </div>
+  </div>
+
+  <!-- Line chart: all 4 -->
+  <div class="chart-card full">
+    <h2>４車種 販売台数推移（折れ線）</h2>
+    <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+  </div>
+
+  <div class="charts-row">
+    <!-- Stacked bar: Hijet -->
+    <div class="chart-card">
+      <h2>ハイゼット 内訳（積み上げ）</h2>
+      <div class="chart-wrap"><canvas id="hijetBar"></canvas></div>
+    </div>
+    <!-- Stacked bar: Carry -->
+    <div class="chart-card">
+      <h2>キャリィ 内訳（積み上げ）</h2>
+      <div class="chart-wrap"><canvas id="carryBar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <div class="chart-card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>年</th>
+          <th style="color:var(--hijet-std)">ハイゼット<br>標準（推計）</th>
+          <th style="color:var(--hijet-jmb)">ハイゼット<br>ジャンボ（推計）</th>
+          <th style="color:#6b7280">ハイゼット<br>計（公式）</th>
+          <th style="color:var(--carry-std)">キャリィ<br>標準（推計）</th>
+          <th style="color:var(--super-carry)">スーパー<br>キャリィ（推計）</th>
+          <th style="color:#6b7280">キャリィ<br>計（公式）</th>
+        </tr>
+      </thead>
+      <tbody id="dataTable"></tbody>
+    </table>
+  </div>
+
+  <div class="events">
+    <h2>主要マーケットイベント</h2>
+    <div class="event-item"><span class="event-year">2018</span><span class="event-text">スズキ スーパーキャリィ 発売（5月）。キャリィ合算に含まれる。</span></div>
+    <div class="event-item"><span class="event-year">2021</span><span class="event-text">ダイハツ ハイゼットトラック フルモデルチェンジ（12月）。ジャンボに普及グレード「スタンダード」追加。FMC特需により翌2022年に販売急増。</span></div>
+    <div class="event-item"><span class="event-year">2021</span><span class="event-text">ダイハツ公式発表：「ジャンボはハイゼット販売の約20%を占める」（MC時プレスリリース）。</span></div>
+    <div class="event-item"><span class="event-year">2022</span><span class="event-text">ハイゼット 90,142台（10年間の最高）。ジャンボStandardグレード追加効果も寄与か。</span></div>
+    <div class="event-item"><span class="event-year">2023</span><span class="event-text">ダイハツ 型式認証不正問題発覚（12月）→ 全車種出荷停止。</span></div>
+    <div class="event-item"><span class="event-year">2024</span><span class="event-text">ハイゼット 65,112台（10年間の最低）。認証問題による生産停止・段階的再開の影響。</span></div>
+  </div>
+
+  <p class="source">出典：全軽自協「軽四輪車通称名別新車販売確報」（各年12月累計）| ジャンボ・スーパーキャリィは推計値</p>
+
+</div>
+
+<script>
+const years = [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+
+// Official totals
+const hijetTotal = [76380,73173,73406,79123,80815,75712,78943,90142,77893,65112];
+const carryTotal = [55564,59278,59849,61389,60540,55875,49272,55683,56531,53351];
+
+// Jumbo ratio: 20% for 2015-2021, 25% for 2022-2024
+const jumboRatio = [0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.25,0.25,0.25];
+// Super Carry: 0% 2015-2017, 10% 2018, 15% 2019+
+const superRatio = [0,0,0,0.10,0.15,0.15,0.15,0.15,0.15,0.15];
+
+const hijetJumbo   = hijetTotal.map((v,i) => Math.round(v * jumboRatio[i]));
+const hijetStd     = hijetTotal.map((v,i) => v - hijetJumbo[i]);
+const superCarry   = carryTotal.map((v,i) => Math.round(v * superRatio[i]));
+const carryStd     = carryTotal.map((v,i) => v - superCarry[i]);
+
+const fmt = n => n === 0 ? '—' : n.toLocaleString('ja-JP');
+
+// Populate table
+const tbody = document.getElementById('dataTable');
+years.forEach((yr,i) => {
+  tbody.innerHTML += `<tr>
+    <td>${yr}</td>
+    <td class="td-green">${fmt(hijetStd[i])}</td>
+    <td class="td-green-light">${fmt(hijetJumbo[i])}</td>
+    <td class="td-sum">${fmt(hijetTotal[i])}</td>
+    <td class="td-blue">${fmt(carryStd[i])}</td>
+    <td class="td-blue-light">${fmt(superCarry[i])}</td>
+    <td class="td-sum">${fmt(carryTotal[i])}</td>
+  </tr>`;
+});
+
+const GRID = { color: 'rgba(255,255,255,0.06)' };
+const TICK = { color: '#64748b', font: { size: 11 } };
+const basePlugins = {
+  legend: { display: false },
+  tooltip: {
+    backgroundColor: '#1e2130',
+    borderColor: '#2a2d3e',
+    borderWidth: 1,
+    titleColor: '#e2e8f0',
+    bodyColor: '#94a3b8',
+    callbacks: {
+      label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('ja-JP')}台`
+    }
+  }
+};
+
+// Line chart
+new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'ハイゼット 標準', data: hijetStd,  borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', tension: 0.3, pointRadius: 4, fill: false },
+      { label: 'ハイゼット ジャンボ', data: hijetJumbo, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)', tension: 0.3, pointRadius: 4, fill: false, borderDash: [5,3] },
+      { label: 'キャリィ 標準', data: carryStd,   borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', tension: 0.3, pointRadius: 4, fill: false },
+      { label: 'スーパーキャリィ', data: superCarry, borderColor: '#93c5fd', backgroundColor: 'rgba(147,197,253,0.1)', tension: 0.3, pointRadius: 4, fill: false, borderDash: [5,3] },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      ...basePlugins,
+      legend: {
+        display: true,
+        labels: { color: '#94a3b8', boxWidth: 20, font: { size: 12 }, padding: 16 }
+      }
+    },
+    scales: {
+      x: { ticks: TICK, grid: GRID },
+      y: { ticks: { ...TICK, callback: v => v.toLocaleString('ja-JP') }, grid: GRID, beginAtZero: false }
+    }
+  }
+});
+
+// Hijet stacked bar
+new Chart(document.getElementById('hijetBar'), {
+  type: 'bar',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'ハイゼット 標準', data: hijetStd, backgroundColor: 'rgba(16,185,129,0.75)', stack: 'h' },
+      { label: 'ハイゼット ジャンボ', data: hijetJumbo, backgroundColor: 'rgba(52,211,153,0.75)', stack: 'h' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { ...basePlugins },
+    scales: {
+      x: { stacked: true, ticks: TICK, grid: GRID },
+      y: { stacked: true, ticks: { ...TICK, callback: v => (v/1000)+'k' }, grid: GRID, beginAtZero: true }
+    }
+  }
+});
+
+// Carry stacked bar
+new Chart(document.getElementById('carryBar'), {
+  type: 'bar',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'キャリィ 標準', data: carryStd, backgroundColor: 'rgba(59,130,246,0.75)', stack: 'c' },
+      { label: 'スーパーキャリィ', data: superCarry, backgroundColor: 'rgba(147,197,253,0.75)', stack: 'c' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { ...basePlugins },
+    scales: {
+      x: { stacked: true, ticks: TICK, grid: GRID },
+      y: { stacked: true, ticks: { ...TICK, callback: v => (v/1000)+'k' }, grid: GRID, beginAtZero: true }
+    }
+  }
+});
+</script>
+</body>
+</html>
